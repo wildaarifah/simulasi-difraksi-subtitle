@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Difraksi Rayleigh — Subtitle TV Hotel</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.5rem;
+    }
+
+    .subtitle-desc {
+      margin: 0 0 18px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .tv-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tv-screen {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #172033 0%, #070a10 75%);
+      border-radius: 10px;
+      height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 16px 24px 16px;
+      overflow: hidden;
+      border: 3px solid #1e293b;
+    }
+
+    .watermark {
+      margin-top: 38px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      color: rgba(148, 163, 184, 0.55);
+      padding: 10px 28px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      font-weight: 600;
+    }
+
+    .sub-strip {
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffffff;
+      padding: 4px 14px;
+      border-radius: 4px;
+      text-align: center;
+      max-width: 92%;
+      transition: filter 0.05s linear, transform 0.08s ease-out;
+      will-change: filter;
+    }
+
+    .geom-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 210px 1fr 85px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .control-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .control-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .control-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .val-readout {
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .size-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .size-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Batas Keterbacaan Subtitle Netflix</h1>
+    <p class="subtitle-desc">Simulasi interaktif kriteria difraksi Rayleigh (&theta;<sub>min</sub> = 1,22 &lambda;/D) untuk jarak kasur ke TV hotel.</p>
+
+    <!-- Kartu Metrik -->
+    <div class="metrics">
+      <div class="card">
+        <div class="card-label">Status Keterbacaan</div>
+        <div id="statusBadge" class="badge">—</div>
+        <div id="statusDesc" class="card-sub">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Jarak Maks. Teoretis (L<sub>max</sub>)</div>
+        <div class="card-value"><span id="lMaxVal">—</span> <span style="font-size:0.95rem;font-weight:400;">meter</span></div>
+        <div class="card-sub">Jarak nyaman: &le; <span id="lComfortVal">—</span> m</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Rasio Sudut (&theta; / &theta;<sub>min</sub>)</div>
+        <div class="card-value"><span id="ratioVal">—</span> <span style="font-size:0.88rem;font-weight:400;">&times; Rayleigh</span></div>
+        <div class="card-sub" id="angleDetail">—</div>
+      </div>
+    </div>
+
+    <!-- Layar TV & Diagram Geometris -->
+    <div class="tv-box">
+      <div class="tv-header">
+        <strong>Pratinjau Layar TV Virtual</strong>
+        <span style="color:var(--muted);font-style:italic;">&lambda; = 550 nm (Cahaya Hijau-Kuning)</span>
+      </div>
+
+      <div class="tv-screen">
+        <div class="watermark">NETFLIX ORIGINAL</div>
+        <div id="subText" class="sub-strip">Jika kamu bisa membaca ini, kasur hotel tidak terlalu jauh.</div>
+      </div>
+
+      <div class="geom-box">
+        <canvas id="geomCanvas" width="840" height="150"></canvas>
+      </div>
+    </div>
+
+    <!-- Kontrol Slider -->
+    <div class="controls">
+      <div class="control-row">
+        <div>
+          <div class="control-title">Jarak Kasur ke TV</div>
+          <div class="control-hint">Posisi mata dari layar</div>
+        </div>
+        <input id="rngJarak" type="range" min="1.0" max="6.0" step="0.1" value="3.5" />
+        <div class="val-readout"><span id="lblJarak">3.5</span> m</div>
+      </div>
+
+      <div class="control-row">
+        <div>
+          <div class="control-title">Ukuran TV (Diagonal)</div>
+          <div class="control-hint">Rasio layar 16:9</div>
+        </div>
+        <input id="rngTv" type="range" min="32" max="65" step="1" value="48" />
+        <div class="val-readout"><span id="lblTv">48</span> inci</div>
+      </div>
+
+      <div class="control-row">
+        <div>
+          <div class="control-title">Ukuran Subtitle</div>
+          <div class="control-hint">Pengaturan tampilan Netflix</div>
+        </div>
+        <div class="btn-group" id="subButtons">
+          <button type="button" class="size-btn" data-size="Kecil">Kecil</button>
+          <button type="button" class="size-btn active" data-size="Sedang">Sedang</button>
+          <button type="button" class="size-btn" data-size="Besar">Besar</button>
+        </div>
+        <div class="val-readout" id="lblSub">Sedang</div>
+      </div>
+
+      <div class="control-row">
+        <div>
+          <div class="control-title">Pupil Efektif Mata (D)</div>
+          <div class="control-hint">Apertur optik efektif</div>
+        </div>
+        <input id="rngPupil" type="range" min="2.0" max="4.0" step="0.1" value="2.3" />
+        <div class="val-readout"><span id="lblPupil">2.3</span> mm</div>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      Catatan model: s<sub>Kecil</sub> = 1,0 mm, s<sub>Sedang</sub> = 1,5 mm, s<sub>Besar</sub> = 2,5 mm (dapat disesuaikan sesuai hasil pengukuran layar). Batas baca nyaman diasumsikan pada &theta; &ge; 3&theta;<sub>min</sub>.
+    </p>
+  </div>
+
+  <script>
+    const LAMBDA = 550e-9; // 550 nm
+    const RAD_TO_ARCMIN = (180 / Math.PI) * 60;
+
+    // Celah/detail kritis huruf (s) dalam meter per ukuran subtitle
+    const S_PRESETS = {
+      Kecil: 1.0e-3,
+      Sedang: 1.5e-3,
+      Besar: 2.5e-3
+    };
+
+    // Faktor skala ukuran font di pratinjau layar virtual
+    const FONT_PX = {
+      Kecil: 14,
+      Sedang: 18,
+      Besar: 24
+    };
+
+    let selectedSize = "Sedang";
+
+    const rngJarak = document.getElementById("rngJarak");
+    const rngTv = document.getElementById("rngTv");
+    const rngPupil = document.getElementById("rngPupil");
+    const subButtons = document.querySelectorAll(".size-btn");
+    const canvas = document.getElementById("geomCanvas");
+    const ctx = canvas.getContext("2d");
+
+    subButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        subButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedSize = btn.dataset.size;
+        updateSimulation();
+      });
+    });
+
+    [rngJarak, rngTv, rngPupil].forEach((input) => {
+      input.addEventListener("input", updateSimulation);
+    });
+
+    function drawGeometry(L, tvInch, ratio) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const xEye = 115;
+      const xTv = 560;
+      const yMid = 82;
+
+      // Tinggi TV proporsional terhadap diagonal (32..65 inci)
+      const tvHalfH = 22 + ((tvInch - 32) / (65 - 32)) * 32;
+
+      // Kerucut garis pandang
+      ctx.beginPath();
+      ctx.moveTo(xEye, yMid);
+      ctx.lineTo(xTv, yMid - tvHalfH);
+      ctx.lineTo(xTv, yMid + tvHalfH);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(59, 130, 246, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Garis putus-putus ke kanan
+      ctx.beginPath();
+      ctx.setLineDash([5, 5]);
+      ctx.moveTo(xTv, yMid);
+      ctx.lineTo(w - 30, yMid);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Bar layar TV
+      ctx.beginPath();
+      ctx.moveTo(xTv, yMid - tvHalfH);
+      ctx.lineTo(xTv, yMid + tvHalfH);
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Ikon Mata (Kasur)
+      ctx.beginPath();
+      ctx.arc(xEye, yMid, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#eff6ff";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#2563eb";
+      ctx.stroke();
+
+      // Label atas
+      ctx.fillStyle = "#334155";
+      ctx.font = "600 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Kasur (Mata)", xEye, 24);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(`TV ${tvInch}"`, xTv, 24);
+
+      // Indikator jarak di bawah
+      const yArrow = 132;
+      ctx.beginPath();
+      ctx.moveTo(xEye, yArrow);
+      ctx.lineTo(xTv, yArrow);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(`${L.toFixed(1)} m`, (xEye + xTv) / 2, yArrow - 6);
+    }
+
+    function updateSimulation() {
+      const L = parseFloat(rngJarak.value);
+      const tvInch = parseInt(rngTv.value, 10);
+      const dPupil = parseFloat(rngPupil.value);
+      const s = S_PRESETS[selectedSize];
+      const D = dPupil * 1e-3;
+
+      document.getElementById("lblJarak").textContent = L.toFixed(1);
+      document.getElementById("lblTv").textContent = tvInch;
+      document.getElementById("lblSub").textContent = selectedSize;
+      document.getElementById("lblPupil").textContent = dPupil.toFixed(1);
+
+      const thetaMinRad = (1.22 * LAMBDA) / D;
+      const thetaNyamanRad = 3.0 * thetaMinRad;
+      const thetaActualRad = s / L;
+
+      const lMax = s / thetaMinRad;
+      const lComfort = s / thetaNyamanRad;
+      const ratio = thetaActualRad / thetaMinRad;
+
+      const thetaMinArcmin = thetaMinRad * RAD_TO_ARCMIN;
+      const thetaActualArcmin = thetaActualRad * RAD_TO_ARCMIN;
+
+      // Status keterbacaan
+      const badge = document.getElementById("statusBadge");
+      const desc = document.getElementById("statusDesc");
+
+      if (ratio >= 3.0) {
+        badge.textContent = "Sangat Jelas";
+        badge.style.background = "#dcfce7";
+        badge.style.color = "#15803d";
+        desc.textContent = "Teks subtitle tajam & nyaman dibaca dari kasur.";
+      } else if (ratio >= 1.0) {
+        badge.textContent = "Cukup / Mulai Kabur";
+        badge.style.background = "#fef9c3";
+        badge.style.color = "#a16207";
+        desc.textContent = "Masih bisa dibedakan, namun mendekati batas difraksi.";
+      } else {
+        badge.textContent = "Sulit Terbaca (Kabur)";
+        badge.style.background = "#fee2e2";
+        badge.style.color = "#b91c1c";
+        desc.textContent = "Sudut pisah di bawah batas Rayleigh; detail huruf menyatu.";
+      }
+
+      document.getElementById("lMaxVal").textContent = lMax.toFixed(1);
+      document.getElementById("lComfortVal").textContent = lComfort.toFixed(1);
+      document.getElementById("ratioVal").textContent = ratio.toFixed(2);
+      document.getElementById("angleDetail").textContent =
+        `\u03B8 = ${thetaActualArcmin.toFixed(2)}' | \u03B8_min = ${thetaMinArcmin.toFixed(2)}'`;
+
+      // Update blur & ukuran font subtitle secara real-time
+      const subEl = document.getElementById("subText");
+      subEl.style.fontSize = `${FONT_PX[selectedSize]}px`;
+
+      // Blur meningkat saat rasio makin kecil (semakin jauh / semakin kecil huruf)
+      const blurPx = ratio >= 4.0 ? 0 : Math.min(8.5, Math.max(0.25, (4.0 - ratio) * 1.45));
+      subEl.style.filter = `blur(${blurPx.toFixed(2)}px)`;
+
+      // Efek ukuran visual relatif terhadap jarak kasur
+      const scaleFactor = Math.min(1.15, Math.max(0.75, 1.05 - (L - 3.5) * 0.06));
+      subEl.style.transform = `scale(${scaleFactor.toFixed(3)})`;
+
+      drawGeometry(L, tvInch, ratio);
+    }
+
+    updateSimulation();
+  </script>
+</body>
+</html>
