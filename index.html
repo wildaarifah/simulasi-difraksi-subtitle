@@ -1,506 +1,547 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulasi Difraksi Rayleigh — Keterbacaan Subtitle TV</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seberapa jauh subtitle TV masih terbaca? Simulasi difraksi Rayleigh</title>
+  <meta name="description" content="Simulasi interaktif: batas difraksi mata (kriteria Rayleigh) untuk menghitung jarak kasur ke TV agar subtitle masih terbaca.">
+
+  <!-- Tampilan kartu saat link dibagikan (LinkedIn, WhatsApp, dll.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Seberapa jauh subtitle TV masih terbaca?">
+  <meta property="og:description" content="Simulasi interaktif difraksi mata dengan kriteria Rayleigh, untuk mencari jarak baca subtitle dari kasur.">
+  <meta property="og:url" content="https://wildaarifah.github.io/simulasi-difraksi-subtitle/">
+  <meta property="og:image" content="https://wildaarifah.github.io/simulasi-difraksi-subtitle/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23151937'/%3E%3Ccircle cx='12' cy='16' r='6' fill='%23a3ff00' opacity='.8'/%3E%3Ccircle cx='20' cy='16' r='6' fill='%23a3ff00' opacity='.8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Atkinson Hyperlegible: huruf yang memang dirancang supaya mudah dibaca -->
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
+      --bg: #eef0f8;
+      --surface: #ffffff;
+      --ink: #191c3a;
+      --muted: #555a7a;
+      --line: #d4d7e8;
+      --night: #151937;
+      --night-soft: #262b55;
+      --accent: #4a3fd1;
+      --lamp: #ffc566;
+      --ok: #2f9e6b;
+      --warn: #d99a1e;
+      --bad: #d0493c;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 24px 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.45;
+      font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.55;
     }
 
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 920px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+
+    header { padding-top: 48px; padding-bottom: 28px; }
 
     h1 {
-      margin: 0 0 4px 0;
-      font-size: 1.5rem;
+      margin: 0 0 16px;
+      max-width: 19ch;
+      font-size: clamp(2rem, 5.2vw, 3.25rem);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
     }
 
-    .subtitle-desc {
-      margin: 0 0 18px 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+    h2 { margin: 0 0 8px; font-size: 1.6rem; line-height: 1.2; }
 
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    p { margin: 0 0 12px; max-width: 68ch; }
 
-    @media (max-width: 680px) {
-      .metrics { grid-template-columns: 1fr; }
-    }
+    footer p { margin: 0; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-    .card-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    section { margin-bottom: 56px; }
 
-    .card-value {
-      font-size: 1.55rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .card-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      margin-bottom: 6px;
-    }
-
-    .tv-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .tv-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      margin-bottom: 10px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tv-screen {
-      position: relative;
-      background: radial-gradient(circle at 50% 35%, #172033 0%, #070a10 75%);
-      border-radius: 10px;
-      height: 230px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 16px 24px 16px;
+    /* ---------- Kamar tidur ---------- */
+    .stage {
+      background: var(--night);
+      color: #fff;
+      border-radius: 20px 20px 0 0;
       overflow: hidden;
-      border: 3px solid #1e293b;
+      margin-bottom: 0;
     }
 
-    .watermark {
-      margin-top: 38px;
-      border: 1px dashed rgba(148, 163, 184, 0.35);
-      color: rgba(148, 163, 184, 0.55);
-      padding: 10px 28px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      font-weight: 600;
-    }
-
-    .sub-strip {
-      background: rgba(0, 0, 0, 0.78);
-      color: #ffffff;
-      padding: 4px 14px;
-      border-radius: 4px;
-      text-align: center;
-      max-width: 92%;
-      transition: filter 0.05s linear, transform 0.08s ease-out;
-      will-change: filter;
-    }
-
-    .geom-box {
-      margin-top: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-    }
-
-    canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .controls {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: grid;
-      gap: 14px;
-    }
-
-    .control-row {
-      display: grid;
-      grid-template-columns: 210px 1fr 85px;
+    .room {
+      position: relative;
+      overflow: hidden;
+      height: clamp(250px, 42vw, 380px);
+      display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 92% 30%, rgba(255, 197, 102, 0.34), transparent 34%),
+        linear-gradient(var(--night-soft), var(--night));
     }
 
-    @media (max-width: 600px) {
-      .control-row {
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
+    .tv {
+      position: relative;
+      z-index: 1;
+      aspect-ratio: 16 / 9;
+      width: 60%;
+      max-height: 86%;
+      margin-bottom: 22px;
+      background: radial-gradient(circle at 50% 40%, #3b4677, #0a0c18 78%);
+      border: 6px solid #05060d;
+      border-radius: 6px;
+      box-shadow: 0 0 60px rgba(120, 140, 255, 0.25);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 4% 5%;
+      container-type: inline-size;
     }
 
-    .control-title {
-      font-weight: 600;
-      font-size: 0.9rem;
+    #subText {
+      margin: 0;
+      text-align: center;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 3px #000;
     }
 
-    .control-hint {
-      font-size: 0.76rem;
-      color: var(--muted);
+    /* tepi selimut: penanda bahwa ini pandangan dari kasur */
+    .blanket {
+      position: absolute;
+      z-index: 2;
+      left: -5%;
+      right: -5%;
+      bottom: -46px;
+      height: 80px;
+      background: #d9dcf2;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
     }
+
+    .answer {
+      padding: 22px 24px 24px;
+      border-left: 10px solid var(--status, var(--warn));
+      background: var(--night);
+    }
+
+    .answer p { max-width: 58ch; }
+    #answer { font-size: clamp(1.2rem, 2.6vw, 1.55rem); line-height: 1.35; margin-bottom: 8px; }
+    #answerSub { margin: 0; color: #c3c7e6; font-size: 0.95rem; }
+
+    /* ---------- Kontrol ---------- */
+    .controls {
+      background: var(--surface);
+      border-radius: 0 0 20px 20px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px 28px;
+    }
+
+    .field-wide { grid-column: 1 / -1; }
+
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hint { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.4; margin-top: 8px; }
 
     input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
-      accent-color: var(--accent);
+      height: 28px;
+      margin: 0;
+      background: transparent;
       cursor: pointer;
     }
+    input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: var(--track, var(--line)); }
+    input[type="range"]::-moz-range-track { height: 8px; border-radius: 8px; background: var(--track, var(--line)); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px; height: 24px; margin-top: -8px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 6px solid var(--ink);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 6px solid var(--ink);
+    }
 
-    .val-readout {
-      text-align: right;
-      font-weight: 700;
-      font-size: 0.9rem;
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 0.9rem; margin-top: 6px; }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 3px;
+      margin-right: 6px;
+      background: var(--c);
+    }
+
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { padding: 0; font-weight: 700; margin-bottom: 8px; }
+
+    .segmented { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .segmented label { flex: 1; position: relative; }
+    .segmented input { position: absolute; opacity: 0; }
+    .segmented span { display: block; text-align: center; padding: 7px 4px; cursor: pointer; }
+    .segmented input:checked + span { background: var(--ink); color: #fff; font-weight: 700; }
+    .segmented input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+    /* ---------- Pola difraksi ---------- */
+    .eye { background: #07080f; border-radius: 16px; padding: 14px; margin-top: 16px; }
+    .eye canvas { display: block; width: 100%; }
+    #airy { height: 190px; }
+    #profile { height: 190px; margin-top: 8px; }
+    .eye p { color: #d5d8ee; margin: 10px 4px 2px; font-size: 0.95rem; }
+
+    /* ---------- Tabel ---------- */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); margin-top: 16px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    thead th { font-size: 0.9rem; color: var(--muted); font-weight: 400; }
+    tbody tr[aria-current="true"] { background: #e2e0fb; }
+
+    /* ---------- Cara hitung ---------- */
+    .schema { width: 100%; max-width: 640px; display: block; margin: 8px 0 16px; }
+    ol, ul { padding-left: 1.3em; }
+    li { margin-bottom: 14px; max-width: 70ch; }
+    .formula {
+      display: block;
+      margin-top: 6px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
     }
 
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    footer { border-top: 1px solid var(--line); padding-top: 24px; padding-bottom: 48px; color: var(--muted); font-size: 0.95rem; }
 
-    .size-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .size-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .footer-note {
-      margin-top: 14px;
-      font-size: 0.78rem;
-      color: var(--muted);
+    @media (max-width: 700px) {
+      header { padding-top: 28px; }
+      .controls { grid-template-columns: 1fr; padding: 20px; }
+      .tv { width: 86%; }
+      th, td { padding: 10px 8px; }
     }
   </style>
 </head>
+
 <body>
-  <div class="container">
-    <h1>Batas Keterbacaan Teks Subtitle di Layar TV</h1>
-    <p class="subtitle-desc">Simulasi interaktif kriteria difraksi Rayleigh (&theta;<sub>min</sub> = 1,22 &lambda;/D) untuk jarak kasur ke TV hotel.</p>
+  <header class="wrap">
+    <h1>Seberapa jauh subtitle TV masih terbaca dari kasur?</h1>
+  </header>
 
-    <!-- Kartu Metrik -->
-    <div class="metrics">
-      <div class="card">
-        <div class="card-label">Status Keterbacaan</div>
-        <div id="statusBadge" class="badge">—</div>
-        <div id="statusDesc" class="card-sub">—</div>
+  <main class="wrap">
+    <section aria-label="Simulasi" style="margin-bottom:56px">
+      <div class="stage">
+        <div class="room">
+          <div class="tv" id="tv">
+            <p id="subText">Jika kamu bisa membaca ini, kasurmu tidak terlalu jauh.</p>
+          </div>
+          <div class="blanket"></div>
+        </div>
+        <div class="answer" id="answerBox" aria-live="polite">
+          <p id="answer"></p>
+          <p id="answerSub"></p>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="card-label">Jarak Maks. Teoretis (L<sub>max</sub>)</div>
-        <div class="card-value"><span id="lMaxVal">—</span> <span style="font-size:0.95rem;font-weight:400;">meter</span></div>
-        <div class="card-sub">Jarak nyaman: &le; <span id="lComfortVal">—</span> m</div>
-      </div>
+      <div class="controls">
+        <div class="field-wide">
+          <div class="field-head"><label for="inL">Jarak mata ke TV</label><output id="outL" for="inL"></output></div>
+          <input type="range" id="inL" min="1" max="6" step="0.1" value="3.5">
+          <div class="legend">
+            <span style="--c:var(--ok)" id="legOk"></span>
+            <span style="--c:var(--warn)" id="legWarn"></span>
+            <span style="--c:var(--bad)" id="legBad"></span>
+          </div>
+        </div>
 
-      <div class="card">
-        <div class="card-label">Rasio Sudut (&theta; / &theta;<sub>min</sub>)</div>
-        <div class="card-value"><span id="ratioVal">—</span> <span style="font-size:0.88rem;font-weight:400;">&times; Rayleigh</span></div>
-        <div class="card-sub" id="angleDetail">—</div>
-      </div>
-    </div>
-
-    <!-- Layar TV & Diagram Geometris -->
-    <div class="tv-box">
-      <div class="tv-header">
-        <strong>Pratinjau Layar TV Virtual</strong>
-        <span style="color:var(--muted);font-style:italic;">&lambda; = 550 nm (Cahaya Hijau-Kuning)</span>
-      </div>
-
-      <div class="tv-screen">
-        <div class="watermark">LAYAR TV VIRTUAL</div>
-        <div id="subText" class="sub-strip">Jika kamu bisa membaca ini, kasur hotel tidak terlalu jauh.</div>
-      </div>
-
-      <div class="geom-box">
-        <canvas id="geomCanvas" width="840" height="150"></canvas>
-      </div>
-    </div>
-
-    <!-- Kontrol Slider -->
-    <div class="controls">
-      <div class="control-row">
         <div>
-          <div class="control-title">Jarak Kasur ke TV</div>
-          <div class="control-hint">Posisi mata dari layar</div>
+          <div class="field-head"><label for="inTv">Ukuran TV</label><output id="outTv" for="inTv"></output></div>
+          <input type="range" id="inTv" min="32" max="65" step="1" value="48">
+          <span class="hint">Diagonal layar 16:9. TV makin besar, hurufnya ikut membesar.</span>
         </div>
-        <input id="rngJarak" type="range" min="1.0" max="6.0" step="0.1" value="3.5" />
-        <div class="val-readout"><span id="lblJarak">3.5</span> m</div>
-      </div>
 
-      <div class="control-row">
+        <fieldset>
+          <legend>Ukuran subtitle</legend>
+          <div class="segmented">
+            <label><input type="radio" name="size" value="Kecil"><span>Kecil</span></label>
+            <label><input type="radio" name="size" value="Sedang" checked><span>Sedang</span></label>
+            <label><input type="radio" name="size" value="Besar"><span>Besar</span></label>
+          </div>
+          <span class="hint">Seperti pengaturan tampilan di Netflix.</span>
+        </fieldset>
+
         <div>
-          <div class="control-title">Ukuran TV (Diagonal)</div>
-          <div class="control-hint">Rasio layar 16:9</div>
+          <div class="field-head"><label for="inD">Pupil efektif</label><output id="outD" for="inD"></output></div>
+          <input type="range" id="inD" min="2" max="4" step="0.1" value="2.3">
+          <span class="hint">Lebar "celah" mata yang dipakai dalam rumus difraksi.</span>
         </div>
-        <input id="rngTv" type="range" min="32" max="65" step="1" value="48" />
-        <div class="val-readout"><span id="lblTv">48</span> inci</div>
       </div>
+    </section>
 
-      <div class="control-row">
-        <div>
-          <div class="control-title">Ukuran Subtitle</div>
-          <div class="control-hint">Pengaturan tampilan Netflix</div>
-        </div>
-        <div class="btn-group" id="subButtons">
-          <button type="button" class="size-btn" data-size="Kecil">Kecil</button>
-          <button type="button" class="size-btn active" data-size="Sedang">Sedang</button>
-          <button type="button" class="size-btn" data-size="Besar">Besar</button>
-        </div>
-        <div class="val-readout" id="lblSub">Sedang</div>
+    <section>
+      <h2>Yang sampai di matamu</h2>
+      <p>Mata bekerja seperti celah lingkaran. Satu titik cahaya tidak jatuh sebagai titik, melainkan sebagai pola Airy. Di bawah ini ada dua detail huruf yang berdekatan, misalnya dua garis pada huruf E. Geser jaraknya dan lihat kapan keduanya menyatu.</p>
+      <div class="eye">
+        <canvas id="airy" role="img" aria-label="Pola difraksi dua titik"></canvas>
+        <canvas id="profile" role="img" aria-label="Grafik intensitas sepanjang garis tengah pola"></canvas>
+        <p id="dipText"></p>
       </div>
+    </section>
 
-      <div class="control-row">
-        <div>
-          <div class="control-title">Pupil Efektif Mata (D)</div>
-          <div class="control-hint">Apertur optik efektif</div>
-        </div>
-        <input id="rngPupil" type="range" min="2.0" max="4.0" step="0.1" value="2.3" />
-        <div class="val-readout"><span id="lblPupil">2.3</span> mm</div>
-      </div>
-    </div>
+    <section>
+      <h2>Jarak untuk tiap ukuran subtitle</h2>
+      <p id="tableNote"></p>
+      <table>
+        <thead><tr><th>Subtitle</th><th>Nyaman sampai</th><th>Batas difraksi</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
 
-    <p class="footer-note">
-      Catatan model: s<sub>Kecil</sub> = 1,0 mm, s<sub>Sedang</sub> = 1,5 mm, s<sub>Besar</sub> = 2,5 mm (dapat disesuaikan sesuai hasil pengukuran layar). Batas baca nyaman diasumsikan pada &theta; &ge; 3&theta;<sub>min</sub>.
-    </p>
-  </div>
+    <section>
+      <h2>Cara menghitungnya</h2>
+      <svg class="schema" viewBox="0 0 640 150" role="img" aria-label="Mata melihat detail huruf selebar s dari jarak L dengan sudut theta">
+        <g fill="none" stroke="#4a3fd1" stroke-width="2">
+          <path d="M60 70 L560 30 M60 70 L560 110"/>
+          <path d="M140 63.6 Q147 70 140 76.4"/>
+        </g>
+        <circle cx="60" cy="70" r="14" fill="#fff" stroke="#191c3a" stroke-width="3"/>
+        <circle cx="66" cy="70" r="5" fill="#191c3a"/>
+        <path d="M560 30 V110" stroke="#191c3a" stroke-width="8"/>
+        <path d="M60 132 H560 M60 125 v14 M560 125 v14" stroke="#555a7a" stroke-width="1.5"/>
+        <g font-size="18" fill="#191c3a" font-family="inherit">
+          <text x="158" y="76">θ</text>
+          <text x="580" y="76">s</text>
+          <text x="304" y="126">L</text>
+          <text x="40" y="40">mata</text>
+          <text x="516" y="20">detail huruf</text>
+        </g>
+      </svg>
+      <ol>
+        <li>Hitung sudut yang dibentuk detail huruf di mata.<span class="formula" id="f1"></span></li>
+        <li>Hitung sudut terkecil yang masih bisa dipisahkan menurut kriteria Rayleigh (λ = 550 nm, hijau kekuningan).<span class="formula" id="f2"></span></li>
+        <li>Bandingkan keduanya. Jarak terjauh tercapai saat θ = θ<sub>min</sub>.<span class="formula" id="f3"></span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Asumsi dan batasannya</h2>
+      <ul>
+        <li>Lebar detail huruf s diperkirakan 1,0 mm (Kecil), 1,5 mm (Sedang), dan 2,5 mm (Besar) pada TV 48 inci, lalu dianggap sebanding dengan diagonal TV. Angka ini belum diukur langsung dari layar.</li>
+        <li>Batas nyaman dipasang di 3 kali θ<sub>min</sub>. Ini asumsi, terinspirasi konsep <em>acuity reserve</em> (Whittaker dan Lovie-Kitchin, 1993): huruf perlu cukup jauh di atas batas tajam mata supaya lancar dibaca.</li>
+        <li>Pupil 2,3 mm memberi θ<sub>min</sub> sekitar 1 menit busur, setara mata normal (20/20). Di ruang redup pupil asli lebih lebar, tetapi aberasi mata membuat ketajaman tidak ikut naik, jadi yang dipakai adalah pupil efektif.</li>
+        <li>Mata minus atau silinder, kontras, kecerahan, dan resolusi TV tidak dihitung.</li>
+        <li>Buram pada layar TV di atas hanya ilustrasi yang diperbesar. Pola difraksi dan angka jarak dihitung dari rumus.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Proyek eksplorasi dari mata kuliah Optika Modern. <a href="https://github.com/wildaarifah/simulasi-difraksi-subtitle">Lihat kodenya di GitHub</a>.</p>
+  </footer>
 
   <script>
-    const LAMBDA = 550e-9; // 550 nm
-    const RAD_TO_ARCMIN = (180 / Math.PI) * 60;
+    // ---------- Model fisika ----------
+    const LAMBDA = 550e-9;                                   // panjang gelombang, m
+    const S_REF = { Kecil: 1.0, Sedang: 1.5, Besar: 2.5 };   // detail huruf di TV 48 inci, mm
+    const TV_REF = 48;                                       // inci
+    const COMFORT = 3;                                       // batas nyaman = 3 x theta_min
 
-    // Celah/detail kritis huruf (s) dalam meter per ukuran subtitle
-    const S_PRESETS = {
-      Kecil: 1.0e-3,
-      Sedang: 1.5e-3,
-      Besar: 2.5e-3
-    };
-
-    // Faktor skala ukuran font di pratinjau layar virtual
-    const FONT_PX = {
-      Kecil: 14,
-      Sedang: 18,
-      Besar: 24
-    };
-
-    let selectedSize = "Sedang";
-
-    const rngJarak = document.getElementById("rngJarak");
-    const rngTv = document.getElementById("rngTv");
-    const rngPupil = document.getElementById("rngPupil");
-    const subButtons = document.querySelectorAll(".size-btn");
-    const canvas = document.getElementById("geomCanvas");
-    const ctx = canvas.getContext("2d");
-
-    subButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        subButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedSize = btn.dataset.size;
-        updateSimulation();
-      });
-    });
-
-    [rngJarak, rngTv, rngPupil].forEach((input) => {
-      input.addEventListener("input", updateSimulation);
-    });
-
-    function drawGeometry(L, tvInch, ratio) {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const xEye = 115;
-      const xTv = 560;
-      const yMid = 82;
-
-      // Tinggi TV proporsional terhadap diagonal (32..65 inci)
-      const tvHalfH = 22 + ((tvInch - 32) / (65 - 32)) * 32;
-
-      // Kerucut garis pandang
-      ctx.beginPath();
-      ctx.moveTo(xEye, yMid);
-      ctx.lineTo(xTv, yMid - tvHalfH);
-      ctx.lineTo(xTv, yMid + tvHalfH);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(59, 130, 246, 0.16)";
-      ctx.fill();
-      ctx.strokeStyle = "#60a5fa";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Garis putus-putus ke kanan
-      ctx.beginPath();
-      ctx.setLineDash([5, 5]);
-      ctx.moveTo(xTv, yMid);
-      ctx.lineTo(w - 30, yMid);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Bar layar TV
-      ctx.beginPath();
-      ctx.moveTo(xTv, yMid - tvHalfH);
-      ctx.lineTo(xTv, yMid + tvHalfH);
-      ctx.strokeStyle = "#1d4ed8";
-      ctx.lineWidth = 6;
-      ctx.lineCap = "round";
-      ctx.stroke();
-
-      // Ikon Mata (Kasur)
-      ctx.beginPath();
-      ctx.arc(xEye, yMid, 9, 0, Math.PI * 2);
-      ctx.fillStyle = "#eff6ff";
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#2563eb";
-      ctx.stroke();
-
-      // Label atas
-      ctx.fillStyle = "#334155";
-      ctx.font = "600 13px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Kasur (Mata)", xEye, 24);
-      ctx.fillStyle = "#0f172a";
-      ctx.fillText(`TV ${tvInch}"`, xTv, 24);
-
-      // Indikator jarak di bawah
-      const yArrow = 132;
-      ctx.beginPath();
-      ctx.moveTo(xEye, yArrow);
-      ctx.lineTo(xTv, yArrow);
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 13px sans-serif";
-      ctx.fillText(`${L.toFixed(1)} m`, (xEye + xTv) / 2, yArrow - 6);
+    function hitung(L, tv, D_mm, size) {
+      const s = S_REF[size] * (tv / TV_REF) * 1e-3;          // m
+      const theta = s / L;                                   // rad
+      const thetaMin = 1.22 * LAMBDA / (D_mm * 1e-3);        // rad
+      const lMax = s / thetaMin;
+      return { s, theta, thetaMin, ratio: theta / thetaMin, lMax, lNyaman: lMax / COMFORT };
     }
 
-    function updateSimulation() {
-      const L = parseFloat(rngJarak.value);
-      const tvInch = parseInt(rngTv.value, 10);
-      const dPupil = parseFloat(rngPupil.value);
-      const s = S_PRESETS[selectedSize];
-      const D = dPupil * 1e-3;
+    // ---------- Pola Airy: [2 J1(v) / v]^2 ----------
+    function besselJ1(x) {                                   // bentuk integral, dihitung numerik
+      const N = 128;
+      let sum = 0;
+      for (let i = 0; i <= N; i++) {
+        const t = Math.PI * i / N;
+        const w = (i === 0 || i === N) ? 0.5 : 1;
+        sum += w * Math.cos(t - x * Math.sin(t));
+      }
+      return sum / N;
+    }
 
-      document.getElementById("lblJarak").textContent = L.toFixed(1);
-      document.getElementById("lblTv").textContent = tvInch;
-      document.getElementById("lblSub").textContent = selectedSize;
-      document.getElementById("lblPupil").textContent = dPupil.toFixed(1);
+    // tabel nilai supaya gambar cepat; u = jarak sudut dalam satuan theta_min
+    const STEP = 0.01, U_MAX = 45;
+    const TABLE = new Float32Array(Math.round(U_MAX / STEP) + 1);
+    for (let i = 0; i < TABLE.length; i++) {
+      const v = Math.PI * 1.22 * i * STEP;
+      TABLE[i] = v === 0 ? 1 : Math.pow(2 * besselJ1(v) / v, 2);
+    }
+    const airy = u => TABLE[Math.min(TABLE.length - 1, Math.round(Math.abs(u) / STEP))];
 
-      const thetaMinRad = (1.22 * LAMBDA) / D;
-      const thetaNyamanRad = 3.0 * thetaMinRad;
-      const thetaActualRad = s / L;
+    // ---------- Gambar ----------
+    function siapkan(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
 
-      const lMax = s / thetaMinRad;
-      const lComfort = s / thetaNyamanRad;
-      const ratio = thetaActualRad / thetaMinRad;
+    // setengah lebar bidang pandang, dalam satuan theta_min
+    const halfView = ratio => Math.max(3, ratio / 2 + 1.8);
 
-      const thetaMinArcmin = thetaMinRad * RAD_TO_ARCMIN;
-      const thetaActualArcmin = thetaActualRad * RAD_TO_ARCMIN;
+    function gambarPola(ratio) {
+      const canvas = document.getElementById("airy");
+      const w = canvas.width = 440;
+      const h = canvas.height = Math.round(440 * canvas.clientHeight / canvas.clientWidth);
+      const ctx = canvas.getContext("2d");
+      const img = ctx.createImageData(w, h);
+      const scale = 2 * halfView(ratio) / w;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const dx = (x - w / 2) * scale, dy = (y - h / 2) * scale;
+          const I = airy(Math.hypot(dx - ratio / 2, dy)) + airy(Math.hypot(dx + ratio / 2, dy));
+          const b = Math.pow(Math.min(1, I), 0.55);          // cincin redup diperjelas
+          const k = 4 * (y * w + x);
+          img.data[k] = 163 * b;
+          img.data[k + 1] = 255 * b;
+          img.data[k + 2] = 20 * b;
+          img.data[k + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
 
-      // Status keterbacaan
-      const badge = document.getElementById("statusBadge");
-      const desc = document.getElementById("statusDesc");
+    function gambarProfil(ratio) {
+      const { ctx, w, h } = siapkan(document.getElementById("profile"));
+      const half = halfView(ratio);
+      const total = u => airy(u - ratio / 2) + airy(u + ratio / 2);
+      let peak = 0;
+      for (let px = 0; px <= w; px++) peak = Math.max(peak, total((px / w - 0.5) * 2 * half));
+      const garis = (fn, warna, tebal, dash) => {
+        ctx.beginPath();
+        ctx.setLineDash(dash);
+        for (let px = 0; px <= w; px++) {
+          const y = h - 8 - (h - 28) * fn((px / w - 0.5) * 2 * half) / peak;
+          px ? ctx.lineTo(px, y) : ctx.moveTo(px, y);
+        }
+        ctx.strokeStyle = warna;
+        ctx.lineWidth = tebal;
+        ctx.stroke();
+      };
+      ctx.clearRect(0, 0, w, h);
+      garis(u => airy(u - ratio / 2), "#6f7396", 1.5, [5, 5]);
+      garis(u => airy(u + ratio / 2), "#6f7396", 1.5, [5, 5]);
+      garis(total, "#a3ff00", 2.5, []);
+      ctx.fillStyle = "#d5d8ee";
+      ctx.font = "13px 'Atkinson Hyperlegible', sans-serif";
+      ctx.fillText("Intensitas total (garis penuh), tiap titik (putus-putus)", 4, 12);
+    }
 
-      if (ratio >= 3.0) {
-        badge.textContent = "Sangat Jelas";
-        badge.style.background = "#dcfce7";
-        badge.style.color = "#15803d";
-        desc.textContent = "Teks subtitle tajam & nyaman dibaca dari kasur.";
-      } else if (ratio >= 1.0) {
-        badge.textContent = "Cukup / Mulai Kabur";
-        badge.style.background = "#fef9c3";
-        badge.style.color = "#a16207";
-        desc.textContent = "Masih bisa dibedakan, namun mendekati batas difraksi.";
+    // ---------- Tampilan ----------
+    const $ = id => document.getElementById(id);
+    const fmt = (x, d = 1) => x.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const sci = rad => fmt(rad * 1e4, 2) + " × 10⁻⁴ rad";
+    const FONT = { Kecil: 3.2, Sedang: 4.2, Besar: 5.6 };    // % lebar TV pratinjau
+
+    function render() {
+      const L = +$("inL").value, tv = +$("inTv").value, D = +$("inD").value;
+      const size = document.querySelector('input[name="size"]:checked').value;
+      const r = hitung(L, tv, D, size);
+
+      $("outL").textContent = fmt(L) + " m";
+      $("outTv").textContent = tv + " inci";
+      $("outD").textContent = fmt(D) + " mm";
+
+      const status = r.ratio >= COMFORT ? "ok" : r.ratio >= 1 ? "warn" : "bad";
+      const kalimat = {
+        ok:   "nyaman dibaca.",
+        warn: "masih bisa dibedakan, tapi mata mulai kerja keras.",
+        bad:  "kabur, karena detail hurufnya menyatu."
+      };
+      $("answerBox").style.setProperty("--status", `var(--${status})`);
+      $("answer").textContent = `Dari ${fmt(L)} m, subtitle ${size} di TV ${tv} inci ${kalimat[status]}`;
+      $("answerSub").textContent =
+        `Nyaman sampai ${fmt(r.lNyaman)} m. Batas difraksi ${fmt(r.lMax)} m. Sudut huruf ${fmt(r.ratio, 2)} kali batas Rayleigh.`;
+
+      // zona warna pada slider jarak
+      const pos = m => {
+        const p = Math.min(1, Math.max(0, (m - 1) / 5));
+        return `calc(12px + (100% - 24px) * ${p})`;
+      };
+      $("inL").style.setProperty("--track",
+        `linear-gradient(to right, var(--ok) ${pos(r.lNyaman)}, var(--warn) ${pos(r.lNyaman)} ${pos(r.lMax)}, var(--bad) ${pos(r.lMax)})`);
+      $("legOk").textContent = `Nyaman, sampai ${fmt(r.lNyaman)} m`;
+      $("legWarn").textContent = `Mulai berat, sampai ${fmt(r.lMax)} m`;
+      $("legBad").textContent = `Kabur, di atas ${fmt(r.lMax)} m`;
+
+      // pratinjau layar: ukuran TV dan buram hanya ilustrasi
+      const tampak = Math.sqrt(Math.max(0, tv / L - 32 / 6) / (65 - 32 / 6));
+      const sempit = window.innerWidth <= 700;
+      $("tv").style.width = (sempit ? 72 + 22 * tampak : 40 + 34 * tampak) + "%";
+      const sub = $("subText");
+      sub.style.fontSize = FONT[size] + "cqw";
+      sub.style.filter = `blur(${Math.min(0.22, Math.max(0, COMFORT - r.ratio) * 0.07)}em)`;
+
+      // pola difraksi
+      gambarPola(r.ratio);
+      gambarProfil(r.ratio);
+      if (r.ratio < 4) {
+        const tengah = 2 * airy(r.ratio / 2);
+        let puncak = 0;
+        for (let u = 0; u <= r.ratio / 2 + 1; u += 0.01) {
+          puncak = Math.max(puncak, airy(u - r.ratio / 2) + airy(u + r.ratio / 2));
+        }
+        const persen = Math.round(100 * tengah / puncak);
+        $("dipText").textContent = persen >= 99
+          ? "Di antara kedua titik tidak ada lekukan gelap sama sekali: mata melihatnya sebagai satu gumpalan."
+          : `Intensitas di tengah ${persen}% dari puncak. Pada batas Rayleigh nilainya sekitar 74%: makin rendah, makin mudah dibedakan.`;
       } else {
-        badge.textContent = "Sulit Terbaca (Kabur)";
-        badge.style.background = "#fee2e2";
-        badge.style.color = "#b91c1c";
-        desc.textContent = "Sudut pisah di bawah batas Rayleigh; detail huruf menyatu.";
+        $("dipText").textContent = "Kedua titik terpisah jelas, ada daerah gelap di antaranya.";
       }
 
-      document.getElementById("lMaxVal").textContent = lMax.toFixed(1);
-      document.getElementById("lComfortVal").textContent = lComfort.toFixed(1);
-      document.getElementById("ratioVal").textContent = ratio.toFixed(2);
-      document.getElementById("angleDetail").textContent =
-        `\u03B8 = ${thetaActualArcmin.toFixed(2)}' | \u03B8_min = ${thetaMinArcmin.toFixed(2)}'`;
+      // tabel
+      $("tableNote").textContent = `Untuk TV ${tv} inci dan pupil ${fmt(D)} mm. Baris berwarna adalah pilihanmu.`;
+      $("tbody").innerHTML = Object.keys(S_REF).map(k => {
+        const x = hitung(L, tv, D, k);
+        return `<tr aria-current="${k === size}"><th scope="row">${k}</th><td>${fmt(x.lNyaman)} m</td><td>${fmt(x.lMax)} m</td></tr>`;
+      }).join("");
 
-      // Update blur & ukuran font subtitle secara real-time
-      const subEl = document.getElementById("subText");
-      subEl.style.fontSize = `${FONT_PX[selectedSize]}px`;
-
-      // Blur meningkat saat rasio makin kecil (semakin jauh / semakin kecil huruf)
-      const blurPx = ratio >= 4.0 ? 0 : Math.min(8.5, Math.max(0.25, (4.0 - ratio) * 1.45));
-      subEl.style.filter = `blur(${blurPx.toFixed(2)}px)`;
-
-      // Efek ukuran visual relatif terhadap jarak kasur
-      const scaleFactor = Math.min(1.15, Math.max(0.75, 1.05 - (L - 3.5) * 0.06));
-      subEl.style.transform = `scale(${scaleFactor.toFixed(3)})`;
-
-      drawGeometry(L, tvInch, ratio);
+      // rumus dengan angka yang sedang dipakai
+      $("f1").textContent = `θ = s / L = ${fmt(r.s * 1e3, 2)} mm / ${fmt(L)} m = ${sci(r.theta)}`;
+      $("f2").innerHTML = `θ<sub>min</sub> = 1,22 λ / D = 1,22 × 550 nm / ${fmt(D)} mm = ${sci(r.thetaMin)}`;
+      $("f3").innerHTML = `L<sub>maks</sub> = s D / (1,22 λ) = ${fmt(r.lMax)} m, dan jarak nyaman = L<sub>maks</sub> / 3 = ${fmt(r.lNyaman)} m`;
     }
 
-    updateSimulation();
+    document.querySelectorAll("input").forEach(el => el.addEventListener("input", render));
+    window.addEventListener("resize", render);
+    render();
+    if (document.fonts) document.fonts.ready.then(render);
   </script>
 </body>
 </html>
