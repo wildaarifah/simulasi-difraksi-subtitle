@@ -35,4 +35,4 @@ Dengan λ = 550 nm, D = 2,3 mm, TV 48 inci, dan subtitle Sedang (s = 1,5 mm): L_
 
 ## Teknologi
 
-Satu file HTML berisi CSS dan JavaScript tanpa framework, dipublikasikan dengan GitHub Pages. Dibuat dengan bantuan AI.
+Satu file HTML berisi CSS dan JavaScript tanpa framework, dipublikasikan dengan GitHub Pages.
